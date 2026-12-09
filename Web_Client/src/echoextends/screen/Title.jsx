@@ -1,5 +1,7 @@
 import Button from "../components/Button"; //ボタンのデザインをインポート
 
+const isLocalhost = window.location.hostname === "localhost";
+
 export default function Title({ onSelectMode }) { //選択したモードを返す。
   return (
     <div style={{ textAlign: "center", marginTop: "80px" }}>  {/*中央に配置*/}
@@ -16,6 +18,9 @@ export default function Title({ onSelectMode }) { //選択したモードを返�
           <Button label="通信対戦"    tag="online_mode" onClick={() => onSelectMode("online")} /> 
           */}
 
+        {isLocalhost && (
+          <Button label="研究モード" tag="research" onClick={() => onSelectMode("research")}/>
+        )}
           
       </div>
 

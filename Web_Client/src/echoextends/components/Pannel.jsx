@@ -13,6 +13,9 @@ export default function Pannel({
   aiType2,
   setWinner,
   logs,
+  onRematch,
+  onSettings,
+  researchMode,
 }) {
 
   return (
@@ -20,7 +23,7 @@ export default function Pannel({
       {/* 情報パネル */}
       <div
         style={{
-          width: "220px",
+          width: "320px",
           padding: "20px",
           border: "2px solid #ccc",
           borderRadius: "10px",
@@ -154,7 +157,10 @@ export default function Pannel({
                 : mode === "ai"
                 ? "AI対戦"
                 : mode === "aivsai"
-                ? "AI vs AI"
+                ? 
+                "AI vs AI"
+                
+                
                 : mode === "online"
                 ? "オンライン対戦"
                 : mode
@@ -184,31 +190,80 @@ export default function Pannel({
               >
                 P2 AI : {aiType2}
               </p>
+
+             {researchMode && (
+              <p
+                style={{
+                  color: "#00AA00",
+                  fontWeight: "bold",
+                }}
+              >
+                 研究モード
+              </p>
+      )}
+
             </>
           )}
         </div>
 
-        {/* 退出 or 降参 */}
-        <div style={{ marginTop: "20px" }}>
-          {mode === "local" || winner ? (
-            <Button
-              label="退出"
-              tag="exit"
-              onClick={() => (window.location.href = "/")}
-            />
-          ) : (
-            <Button
-              label="降参"
-              tag="surrender"
-              onClick={() => {
-                const surrenderWinner =
-                  player === 1
-                    ? "Player 2 の勝ち！"
-                    : "Player 1 の勝ち！";
+        {/* ゲームボタン群 */}
+        <div 
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+      }}
+        >
 
-                setWinner(surrenderWinner);
-              }}
-            />
+
+          { winner
+          ? (
+            <div>
+
+              <Button
+                label="再戦"
+                tag="rematch"
+                onClick={onRematch}
+              />
+
+              <Button
+                label="設定"
+                tag="settings"
+                onClick={onSettings}
+              />
+
+              <Button
+                label="退出"
+                tag="exit"
+                onClick={() => (window.location.href = "/")}
+              />
+              
+            </div>
+            ) 
+          : (
+              mode !== "aivsai" ?(
+                <Button
+                  label="降参"
+                  tag="surrender"
+                  onClick={()=>{
+                      const surrenderWinner = 
+                        player === 1
+                          ? "Player 2 の勝ち"
+                          : "Player 1 の勝ち";
+
+                        setWinner(surrenderWinner);
+                  }} 
+                  />
+              ):(
+                  <Button
+                    label="退出"
+                    tag="exit"
+                    onClick={() => 
+                      (window.location.href = "/")
+                    }
+                  />
+              )
           )}
         </div>
       </div>

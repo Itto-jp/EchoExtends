@@ -67,12 +67,13 @@ export default function Button({
 
     exit: {
       bg: "#cc0000",
-      hoverBg: "#f0f0f0",
+      hoverBg: "#ffcccc",
       color: "#333",
       padding: "12px 24px",
       fontSize: "18px",
       border: "2px solid #000",
     },
+    
     surrender: {
       bg: "#cc0000",
       hoverBg: "#ffcccc",
@@ -81,6 +82,25 @@ export default function Button({
       fontSize: "18px",
       border: "2px solid #000",
     },
+
+    rematch: {
+      bg: "#00cc00",
+      hoverBg: "#ccffcc",
+      color: "#333",
+      padding: "12px 24px",
+      fontSize: "18px",
+      border: "2px solid #000",
+    },
+
+    settings: {
+      bg: "#cccccc",
+      hoverBg: "#f0f0f0",
+      color: "#333",
+      padding: "12px 24px",
+      fontSize: "18px",
+      border: "2px solid #000",
+    },
+
   };
 
   const s = styles[tag] || styles.normal;

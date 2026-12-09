@@ -2,10 +2,26 @@ import { useState, useEffect } from "react";
 import Board from "../components/Board";
 import GameManager from "../logic/GameManager";
 import Pannel from "../components/Pannel";
-import { requestAIMove } from "../api/AI_Client";
+import { requestAIMove, sendResearchData } from "../api/AI_Client";
+import { analyzeBoard } from "../logic/GroupAnalyzer" ;
+
+
+function formatBoard(board) {
+
+  return board
+    .map(row =>
+      row.join(", ")
+    )
+    .join("\n");
+
+}
 
 export default function Game({ 
-  mode, aiType, firstPlayer, aiType1, aiType2,
+  mode, aiType, firstPlayer,
+  aiType1, aiType2,
+  onRematch,onSettings,
+  researchMode, researchData, setResearchData,
+  researchRun, setResearchRun,
  }) {
   const [manager] = useState(() => new GameManager(7));
   const [resolvedFirstPlayer] = useState(() => {
@@ -19,8 +35,6 @@ export default function Game({
   const aiPlayer =
     mode === "ai" ? (resolvedFirstPlayer === "ai" ? 1 : 2) : null;
 
-  const isAIVsAI = mode === "aivsai"
-
   const [isPassing, setIsPassing] = useState(false); 
   const [passPlayer, setPassPlayer] = useState(null);
   const [board, setBoard] = useState(manager.board);
@@ -31,6 +45,7 @@ export default function Game({
   );
   const [winner, setWinner] = useState(manager.winner);
   const [aiError, setAIError] = useState("");
+  const AI_DELAY = researchMode ? 10 : 2000;
 
   const [logs, setLogs] = useState([
     {
@@ -44,30 +59,21 @@ export default function Game({
     setLogs((prev) => [...prev, log]);
   };
 
+
   const [lastMoveCells, setLastMoveCells] = useState([]);
 
+  const RESEARCH_LIMIT = 100;
+
+  
+
+
+
   useEffect(() => {
-//////////////////////
-    {/*console.log(
-      "[USE EFFECT]",
-      "player=", player,
-      "aiPlayer=", aiPlayer
-    );*/}
-/////////////////////////
+
     if (mode !== "ai" && mode !== "aivsai" ) return;
     if (mode === "ai" && player !== aiPlayer) return;
     if (winner || isPassing || aiError) return;
-///////////////////////////
-    {/*console.log(
-      "[SEND]",
-      {
-        player,
-        aiPlayer,
-        managerPlayer: manager.player,
-        firstTurn: manager.isFirstTurn
-      }
-    );*/}
-////////////////////////////////////////////
+
     const currentAI = 
       mode === "aivsai" 
         ? (
@@ -81,25 +87,8 @@ export default function Game({
       board, manager.player, currentAI, manager.isFirstTurn
     ).then((aiMove) => {
 
-      ////////////////////////////////////////////////////////////////////////
-      {/*console.log(
-        "[RECEIVE]",
-        {
-          player,
-          aiPlayer,
-          managerPlayer: manager.player,
-          firstTurn: manager.isFirstTurn
-        }
-      );*/}
-      /////////////////////////////////////////////////////////
-      {/*console.log(
-        "[SEND]",
-        "statePlayer=", player,
-        "managerPlayer=", manager.player,
-        "first=", manager.isFirstTurn
-      );*/}
-      ////////////////////////////////////////////////////////
-
+      
+      
       if (!aiMove || aiMove.error) {
         setAIError("AIサーバーから有効な手を取得できませんでした。");
         return;
@@ -127,7 +116,7 @@ export default function Game({
           setLastMoveCells([]);
         }, 1000);
 
-        if(changed.length > 0){
+        if(changed.length > 0 && !researchMode){
 
           const cellsText = 
             changed
@@ -156,20 +145,204 @@ export default function Game({
         setSelectableEnemies([...manager.selectableEnemies]);
 
         if (result?.winner) {
+          if(!researchMode){
+            addLog({
+              type: "winner",
+              player: result.winner === "Player 1 の勝ち！" ? 1 : 2,
 
-          addLog({
-            type: "winner",
-            player: result.winner === "Player 1 の勝ち！" ? 1 : 2,
-
-            text:
+                text:
               
-                `${result.winner} \n`+
-                `-Player1 : ${p1}マス \n`+
-                `-Player2 : ${p2}マス`
+                  `${result.winner} \n`+
+                  `-Player1 : ${p1}マス \n`+
+                  `-Player2 : ${p2}マス`
               
             });
-          
-          setWinner(result.winner);
+          }
+
+          if (researchMode) {
+
+            const analysis = analyzeBoard(manager.board);
+
+            setResearchData(prev => {
+
+              const next = structuredClone(prev);
+
+              next.totalGames++;
+
+              const winnerIsFirst =
+                result.winner ===
+                  "Player 1 の勝ち！";
+
+              // 勝利数
+              if (winnerIsFirst) {
+
+                next.firstWins++;
+
+              } else {
+
+                next.secondWins++;
+
+              }
+
+              // グループ統計
+              for (const key of [
+                "center" ,
+                "ring1",
+                "ring2",
+                "edge",
+                "corner"
+              ]) {
+
+                if (winnerIsFirst) {
+
+                  next.firstGroup[key] +=
+                  analysis.player1[key];
+
+                } else {
+
+                  next.secondGroup[key] +=
+                  analysis.player2[key];  
+
+                }
+
+              } 
+
+              // 盤面統計
+              for (let r = 0; r < 7; r++) {
+
+                for (let c = 0; c < 7; c++) {
+
+                  const cell = manager.board[r][c];
+
+                  if (winnerIsFirst) {
+
+                    if (cell === 1) {
+
+                      next.firstWinBoard[r][c]++;
+
+                    }
+
+                    else if (cell === 2) {
+
+                      next.secondLoseBoard[r][c]++;
+
+                    }
+
+                  }
+
+                  else {
+
+                    if (cell === 2) {
+
+                      next.secondWinBoard[r][c]++;
+
+                    }
+
+                    else if (cell === 1) {
+
+                      next.firstLoseBoard[r][c]++;
+
+                    }
+
+                  }
+
+                }
+
+              }
+
+              // 100戦未満
+              if (
+                next.totalGames <
+                RESEARCH_LIMIT
+              ) {
+                setTimeout(() => {
+                  
+
+                  onRematch();
+
+                }, 0);
+
+              }
+
+              // 100戦到達
+              else {
+
+                const fw = next.firstWins || 1;
+
+                const sw = next.secondWins || 1;
+
+                sendResearchData(
+
+                  aiType1,
+                  aiType2,
+
+                  next
+
+                ).catch(console.error);
+
+                addLog({
+
+                  type: "research",
+
+                  text:
+
+                  `=====研究結果=====
+
+                  試行数:
+                  ${next.totalGames}
+
+                  先攻勝利:
+                  ${next.firstWins}
+
+                  後攻勝利:
+                  ${next.secondWins}
+
+                  【先攻勝利平均】
+
+                  center : ${(next.firstGroup.center / fw).toFixed(2)}
+                  ring1  : ${(next.firstGroup.ring1 / fw).toFixed(2)}
+                  ring2  : ${(next.firstGroup.ring2 / fw).toFixed(2)}
+                  edge   : ${(next.firstGroup.edge / fw).toFixed(2)}
+                  corner : ${(next.firstGroup.corner / fw).toFixed(2)}
+
+                  【後攻勝利平均】
+
+                  center : ${(next.secondGroup.center / sw).toFixed(2)}
+                  ring1  : ${(next.secondGroup.ring1 / sw).toFixed(2)}
+                  ring2  : ${(next.secondGroup.ring2 / sw).toFixed(2)}
+                  edge   : ${(next.secondGroup.edge / sw).toFixed(2)}
+                  corner : ${(next.secondGroup.corner / sw).toFixed(2)}
+
+                  【先攻勝利盤面】
+                  ${formatBoard(next.firstWinBoard)}
+
+                  【先攻敗北盤面】
+                  ${formatBoard(next.firstLoseBoard)}
+
+                  【後攻勝利盤面】
+                  ${formatBoard(next.secondWinBoard)}
+
+                  【後攻敗北盤面】
+                  ${formatBoard(next.secondLoseBoard)}
+
+                  `
+
+                });
+
+                setWinner("研究完了");
+
+              }
+
+              return next;
+
+            });
+
+          }
+
+
+          if(!researchMode){
+            setWinner(result.winner);
+          }
           return;
         }
 
@@ -181,12 +354,13 @@ export default function Game({
 
           const passPlayer = 
           manager.player;
-          
-          addLog({
-            type: "pass",
-            player: passPlayer,
-            text: `Player${passPlayer}に有効手がないためパスしました`
-          });
+          if(!researchMode){
+            addLog({
+              type: "pass",
+              player: passPlayer,
+              text: `Player${passPlayer}に有効手がないためパスしました`
+            });
+          }
 
           setTimeout(() => {
             manager.switchPlayer();
@@ -196,10 +370,10 @@ export default function Game({
 
             setPassPlayer(null);
             setIsPassing(false);
-          }, 3000);///////////////////////////////////////
+          }, AI_DELAY);///////////////////////////////////////
         }
 
-      }, 3000);/////////////////////////////////////////////////////
+      }, AI_DELAY);/////////////////////////////////////////////////////
       
     });
   }, [
@@ -214,6 +388,7 @@ export default function Game({
     winner,
     aiError,
     manager,
+    researchMode,
   ]);
 
   const countCells = () => {
@@ -231,6 +406,8 @@ export default function Game({
   };
 
   const { p1, p2 } = countCells();
+
+  
 
   const handleCellClick = (r, c) => {
     if (isPassing || winner || aiError) return;
@@ -325,7 +502,7 @@ export default function Game({
         setSelectableEnemies([...manager.selectableEnemies]);
         setPassPlayer(null);
         setIsPassing(false);
-      }, 3000);
+      }, AI_DELAY);
     }
   };
 
@@ -392,6 +569,11 @@ export default function Game({
           aiType1={aiType1}
           aiType2={aiType2}
           logs={logs}
+
+          onRematch={onRematch}
+          onSettings={onSettings}
+
+          researchMode={researchMode}
         />
 
         

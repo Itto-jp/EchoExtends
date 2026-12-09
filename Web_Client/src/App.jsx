@@ -1,90 +1,368 @@
 import { useState } from "react";
-import Title from "./echoextends/screen/Title"; //タイトル画面
-import Game from "./echoextends/screen/Game"; //ゲーム画面
-import AISelect from "./echoextends/screen/AISelect"; //AI選択画面
-import FirstPlayerSelect from "./echoextends/screen/FirstPlayerSelect"; //先攻後攻決定画面
+
+import Title from "./echoextends/screen/Title";
+import Game from "./echoextends/screen/Game";
+import AISelect from "./echoextends/screen/AISelect";
+import FirstPlayerSelect from "./echoextends/screen/FirstPlayerSelect";
 import AIvsAISelect from "./echoextends/screen/AIvsAISelect";
+import AdminLogin from "./echoextends/screen/AdminLogin";
+
+
+
+const createEmptyBoardStat = () =>
+  Array.from(
+    { length: 7 },
+    () => Array(7).fill(0)
+  );
+
+const createResearchData = () => ({
+
+  totalGames: 0,
+
+  firstWins: 0,
+  secondWins: 0,
+
+  firstGroup: {
+    center: 0,
+    ring1: 0,
+    ring2: 0,
+    edge: 0,
+    corner: 0,
+  },
+
+  secondGroup: {
+    center: 0,
+    ring1: 0,
+    ring2: 0,
+    edge: 0,
+    corner: 0,
+  },
+
+  firstWinBoard:
+    createEmptyBoardStat(),
+
+  firstLoseBoard:
+    createEmptyBoardStat(),
+
+  secondWinBoard:
+    createEmptyBoardStat(),
+
+  secondLoseBoard:
+    createEmptyBoardStat(),
+
+});
 
 export default function App() {
-  const [screen, setScreen] = useState("title"); //screen=スクリーン状態、setScreen=画面切り替えのための関数
-  const [mode, setMode] = useState(null); //mode=ゲームモードの保持
-  const [aiType, setAIType] = useState(null); //aiType=AIの種類を保持
-  const [firstPlayer, setFirstPlayer] = useState(null); //最初のプレイヤーかどうか
-  const [aiType1, setAIType1] = useState("random");//aivsaiplayer1
-  const [aiType2, setAIType2] = useState("random");//aivsaiplayer2
 
-  // ① タイトル画面
+  const [screen, setScreen] =
+    useState("title");
+
+  const [mode, setMode] =
+    useState(null);
+
+  const [aiType, setAIType] =
+    useState(null);
+
+  const [firstPlayer,
+    setFirstPlayer]
+      = useState(null);
+
+  const [aiType1,
+    setAIType1]
+      = useState("random");
+
+  const [aiType2,
+    setAIType2]
+      = useState("random");
+
+  const [gameKey,
+    setGameKey]
+      = useState(0);
+
+  const [researchMode,
+    setResearchMode]
+      = useState(false);
+
+  const [researchRun,
+    setResearchRun]
+      = useState(0);
+
+  const [researchData,
+    setResearchData]
+      = useState(
+          createResearchData()
+        );
+
+  // タイトル
+
   if (screen === "title") {
-  return (
-    <Title
-      onSelectMode={(selectedMode) => {
-        setMode(selectedMode);
 
-        if (selectedMode === "ai") {
-          setScreen("aiSelect");
-        }
-        else if (selectedMode === "aivsai") {
-          setScreen("aivsaiSelect");
-        }
-        else {
-          setScreen("game");
-        }
-      }}
-    />
-  );
-}
-
-  // ② AI種類選択画面
-  if (screen === "aiSelect") {
     return (
+
+      <Title
+
+        onSelectMode={(selectedMode) => {
+
+          setMode(selectedMode);
+
+          if (selectedMode === "ai") {
+
+            setResearchMode(false);
+
+            setScreen("aiSelect");
+
+          }
+
+          else if (
+            selectedMode === "aivsai"
+          ) {
+
+            setResearchMode(false);
+
+            setScreen(
+              "aivsaiSelect"
+            );
+
+          }
+
+          else if (
+            selectedMode === "research"
+          ) {
+
+            setScreen("adminLogin");
+
+          }
+
+          else {
+
+            setResearchMode(false);
+
+            setScreen("game");
+
+          }
+
+        }}
+
+      />
+
+    );
+
+  }
+
+  // AI選択
+
+  if (screen === "aiSelect") {
+
+    return (
+
       <AISelect
         onSelectAIType={(type) => {
+
           setAIType(type);
-          setScreen("firstPlayerSelect");
+
+          setScreen(
+            "firstPlayerSelect"
+          );
+
         }}
       />
+
     );
+
   }
 
-  // ③ 先攻後攻選択画面 
-  if (screen === "firstPlayerSelect") {
+  // 先攻後攻選択
+
+  if (
+    screen ===
+    "firstPlayerSelect"
+  ) {
+
     return (
+
       <FirstPlayerSelect
+
         onSelect={(fp) => {
+
           setFirstPlayer(fp);
+
           setScreen("game");
+
         }}
+
       />
+
     );
+
   }
 
-  // ④ ゲーム画面
-  if (screen === "game") {
+  // AIvsAI設定
+
+  if (
+    screen ===
+    "aivsaiSelect"
+  ) {
+
     return (
-      <div style={{ display: "flex", justifyContent: "center", marginTop: "40px" }}>
-        <Game
-          mode={mode}
-          aiType={aiType}
-          aiType1={aiType1}
-          aiType2={aiType2}
-          firstPlayer={firstPlayer}
-        />
-      </div>
+
+      <AIvsAISelect
+
+        onStart={(
+          p1AI,
+          p2AI
+        ) => {
+
+          setAIType1(p1AI);
+
+          setAIType2(p2AI);
+
+          setScreen("game");
+
+        }}
+
+      />
+
     );
+
   }
 
-  if (screen === "aivsaiSelect") {
-  return (
-    <AIvsAISelect
-      onStart={(p1AI, p2AI) => {
-        setAIType1(p1AI);
-        setAIType2(p2AI);
+  // ゲーム
 
-        setScreen("game");
-      }}
-    />
-  );
-}
+  if (screen === "game") {
+
+    return (
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent:
+            "center",
+          marginTop: "40px",
+        }}
+      >
+
+        <Game
+
+          key={gameKey}
+
+          mode={mode}
+
+          aiType={aiType}
+
+          aiType1={aiType1}
+
+          aiType2={aiType2}
+
+          firstPlayer={
+            firstPlayer
+          }
+
+          researchMode={
+            researchMode
+          }
+
+          researchData={
+            researchData
+          }
+
+          setResearchData={
+            setResearchData
+          }
+
+          researchRun={
+            researchRun
+          }
+
+          setResearchRun={
+            setResearchRun
+          }
+
+          onRematch={() => {
+
+            setGameKey(
+              prev => prev + 1
+            );
+
+          }}
+
+          onSettings={() => {
+
+            if (
+              mode === "local"
+            ) {
+
+              setScreen(
+                "title"
+              );
+
+            }
+
+            else if (
+              mode === "ai"
+            ) {
+
+              setScreen(
+                "aiSelect"
+              );
+
+            }
+
+            else if (
+              mode === "aivsai"
+            ) {
+
+              setResearchMode(
+                false
+              );
+
+              setScreen(
+                "aivsaiSelect"
+              );
+
+            }
+
+          }}
+
+        />
+
+      </div>
+
+    );
+
+  }
+
+  if (
+    screen === "adminLogin"
+  ) {
+
+    return (
+
+      <AdminLogin
+
+        onSuccess={() => {
+
+          setMode("aivsai");
+
+          setResearchMode(true);
+
+          setResearchRun(0);
+
+          setResearchData(createResearchData());
+
+          setScreen("aivsaiSelect");
+        }}
+
+        onBack={() => {
+
+          setScreen("title");
+        }}
+
+      />
+
+    );
+
+  }
 
   return null;
+
 }

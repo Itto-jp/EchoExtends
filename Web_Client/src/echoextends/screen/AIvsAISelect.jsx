@@ -179,6 +179,7 @@ export default function AIvsAISelect({ onStart }) {
       </div>
 
       <div style={{ marginTop: "40px" }}>
+
         <Button
           label="対戦開始"
           tag="normal"
@@ -186,6 +187,7 @@ export default function AIvsAISelect({ onStart }) {
             onStart(aiType1, aiType2)
           }
         />
+        
       </div>
     </div>
   );

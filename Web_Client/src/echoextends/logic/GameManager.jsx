@@ -23,18 +23,7 @@ export default class GameManager {
 
 
   updateSelectableEnemies() {
-/////////////////////////////////
-    console.log(
-    "[BOARD]",
-    JSON.stringify(this.board)
-  );
-    
-    console.log(
-      "[UPDATE]",
-      "player=", this.player,
-      "first=", this.isFirstTurn
-    );
-//////////////////////////////////
+
 
     if (this.isFirstTurn || this.winner) {
       this.selectableEnemies = [];
@@ -43,14 +32,7 @@ export default class GameManager {
 
     this.selectableEnemies = 
       getSelectableEnemies(this.board, this.player);
-///////////////////////////////////////
-    console.log(
-  "[SELECTABLE DETAIL]",
-  "player=",
-  this.player,
-  this.selectableEnemies
-);
-////////////////////////////////////////////
+
     const hasEmpty = this.board.flat().some((v) => v === null);
     if (this.selectableEnemies.length === 0 && hasEmpty) {
       return { pass: true };
@@ -94,21 +76,7 @@ export default class GameManager {
   }
 
   handleAIMove(move) {
-////////////////////////////////////////デバッグ用
 
-    console.log(
-      "[AI START]",
-     "player=", this.player,
-     "firstTurn=", this.isFirstTurn,
-     "move=", move
-    );
-
-     console.log(
-  "[MOVE DETAIL]",
-  JSON.stringify(move)
-);
-
-//////////////////////////////////////デバッグ用
     if (!move || this.winner) {
       return { error: "invalid AI move" };
     }
@@ -136,13 +104,7 @@ export default class GameManager {
       this.candidates = [];
       this.switchPlayer();
       this.updateSelectableEnemies();
-///////////////////////////////////////////////////////////////////
-      console.log(
-        "[AI FIRST END]",
-        "nextPlayer=", this.player,
-        "enemies=", this.selectableEnemies.length
-      );
-////////////////////////////////////////////////////////////////////
+
       return this.checkGameEnd();
     }
 
@@ -159,22 +121,11 @@ export default class GameManager {
       { r, c, dir, dist, fromR, fromC },
       this.player
     );
-////////////////////////////////////////////
-    console.log(
-      "[BOARD]",
-      JSON.stringify(this.board)
-    );
-////////////////////////////////////////////
+
     this.candidates = [];
     this.switchPlayer();
     this.updateSelectableEnemies();
-////////////////////////////////////////////////////////
-    console.log(
-      "[AI END]",
-      "nextPlayer=", this.player,
-      "enemies=", this.selectableEnemies.length
-    );
-////////////////////////////////////////////////////////
+
     return this.checkGameEnd();
   }
 
@@ -186,4 +137,7 @@ export default class GameManager {
     }
     return null;
   }
+
+  
+
 }

@@ -23,3 +23,36 @@ export async function requestAIMove(board, turn, aiType, isFirstTurn) {
     return null;
   }
 }
+
+export async function sendResearchData(
+  ai1,
+  ai2,
+  data
+) {
+
+  await fetch(
+
+    "http://localhost:8000/research/update",
+
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json"
+      },
+
+      body: JSON.stringify({
+
+        ai1,
+        ai2,
+
+        ...data
+
+      })
+
+    }
+
+  );
+
+}
