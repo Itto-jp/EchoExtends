@@ -30,29 +30,35 @@ export async function sendResearchData(
   data
 ) {
 
-  await fetch(
+  const response =
+    await fetch(
 
-    "http://localhost:8000/research/update",
+      `${API_URL}/research/update`,
 
-    {
-      method: "POST",
+      {
+        method: "POST",
 
-      headers: {
-        "Content-Type":
-          "application/json"
-      },
+        headers: {
+          "Content-Type":
+            "application/json"
+        },
 
-      body: JSON.stringify({
+        body: JSON.stringify({
+          ai1,
+          ai2,
+          ...data
+        })
+      }
+    );
 
-        ai1,
-        ai2,
+  if (!response.ok) {
 
-        ...data
+    throw new Error(
+      `research update failed: ${response.status}`
+    );
 
-      })
+  }
 
-    }
-
-  );
+  return await response.json();
 
 }

@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Button from "../components/Button";
 
-export default function AIvsAISelect({ onStart }) {
+export default function AIvsAISelect({ onStart, researchMode }) {
   const [aiType1, setAIType1] = useState("random");
   const [aiType2, setAIType2] = useState("random");
+  const [
+  researchLimit,
+  setResearchLimit
+] = useState(100);
 
   const AI_NAMES = {
     random: "Random AI",
@@ -21,6 +25,55 @@ export default function AIvsAISelect({ onStart }) {
       }}
     >
       <h2>AI vs AI</h2>
+
+{researchMode && (
+      <div>
+
+  <p>
+    試行回数
+  </p>
+
+  <button
+    onClick={() =>
+      setResearchLimit(100)
+    }
+  
+  >100</button>
+
+    <button
+      onClick={() =>
+        setResearchLimit(500)
+      }
+    >
+      500
+    </button>
+
+    <button
+      onClick={() =>
+        setResearchLimit(1000)
+      }
+    >
+      1000
+    </button>
+
+    <button
+      onClick={() =>
+        setResearchLimit(5000)
+      }
+    >
+      5000
+    </button>
+    
+    <p>
+      現在:
+      {researchLimit}戦
+    </p>
+
+  
+
+</div>
+
+  )}
 
       <div
         style={{
@@ -184,7 +237,7 @@ export default function AIvsAISelect({ onStart }) {
           label="対戦開始"
           tag="normal"
           onClick={() =>
-            onStart(aiType1, aiType2)
+            onStart(aiType1, aiType2, researchLimit)
           }
         />
         

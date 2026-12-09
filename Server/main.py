@@ -8,6 +8,11 @@ import json
 from ai.RandomAI import random_ai
 from ai.GreedyAI import greedy_ai
 
+from ai.MonteCarloLite_vR import (
+    montecarlo_lite_vr
+)
+
+
 
 origins = [
     "https://echoextends.netlify.app",
@@ -52,6 +57,18 @@ def ai_move(req: MoveRequest):
             req.turn,
             req.isFirstTurn
         )
+
+    if req.aiType == "mclite":
+
+        return montecarlo_lite_vr(
+
+            req.board,
+
+            req.turn,
+
+            req.isFirstTurn
+
+    )
 
     raise HTTPException(
         status_code=400,

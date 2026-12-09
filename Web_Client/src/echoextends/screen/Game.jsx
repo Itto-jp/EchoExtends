@@ -21,7 +21,10 @@ export default function Game({
   aiType1, aiType2,
   onRematch,onSettings,
   researchMode, researchData, setResearchData,
+  researchFinished, setResearchFinished,
   researchRun, setResearchRun,
+  researchLimit, setResearchLimit,
+
  }) {
   const [manager] = useState(() => new GameManager(7));
   const [resolvedFirstPlayer] = useState(() => {
@@ -62,8 +65,7 @@ export default function Game({
 
   const [lastMoveCells, setLastMoveCells] = useState([]);
 
-  const RESEARCH_LIMIT = 100;
-
+  
   
 
 
@@ -253,7 +255,7 @@ export default function Game({
               // 100戦未満
               if (
                 next.totalGames <
-                RESEARCH_LIMIT
+                researchLimit
               ) {
                 setTimeout(() => {
                   
@@ -329,6 +331,7 @@ export default function Game({
 
                 });
 
+                setResearchFinished(true);
                 setWinner("研究完了");
 
               }

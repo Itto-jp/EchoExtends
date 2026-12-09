@@ -8,7 +8,6 @@ import AIvsAISelect from "./echoextends/screen/AIvsAISelect";
 import AdminLogin from "./echoextends/screen/AdminLogin";
 
 
-
 const createEmptyBoardStat = () =>
   Array.from(
     { length: 7 },
@@ -92,6 +91,10 @@ export default function App() {
       = useState(
           createResearchData()
         );
+
+  const[ researchLimit, setResearchLimit] = useState(100);
+
+  const [researchFinished, setResearchFinished] = useState(false);
 
   // タイトル
 
@@ -207,14 +210,21 @@ export default function App() {
 
       <AIvsAISelect
 
+        researchMode={
+          researchMode
+        }
+
         onStart={(
           p1AI,
-          p2AI
+          p2AI,
+          limit
         ) => {
 
           setAIType1(p1AI);
 
           setAIType2(p2AI);
+
+          setResearchLimit(limit);
 
           setScreen("game");
 
@@ -269,6 +279,9 @@ export default function App() {
             setResearchData
           }
 
+          reserchFinished={researchFinished}
+          setResearchFinished={setResearchFinished}
+
           researchRun={
             researchRun
           }
@@ -277,7 +290,17 @@ export default function App() {
             setResearchRun
           }
 
+          researchLimit={researchLimit}
+          setResearchLimit={setResearchLimit}
+
           onRematch={() => {
+
+            if(researchFinished){
+              setResearchData(
+                createResearchData()
+              );
+              setResearchFinished(false);
+            }
 
             setGameKey(
               prev => prev + 1

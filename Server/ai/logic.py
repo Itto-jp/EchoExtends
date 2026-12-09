@@ -59,3 +59,66 @@ def get_candidates(board, r, c):
             )
 
     return candidates
+
+def apply_move(
+    board,
+    move,
+    player
+):
+
+    new_board = [
+        row[:]
+        for row in board
+    ]
+
+    from_r = move["fromR"]
+    from_c = move["fromC"]
+
+    dr, dc = move["dir"]
+
+    dist = move["dist"]
+
+    for i in range(
+        1,
+        dist + 1
+    ):
+
+        nr = from_r + dr * i
+        nc = from_c + dc * i
+
+        new_board[nr][nc] = player
+
+    return new_board
+
+def check_winner(board):
+
+    flat = []
+
+    for row in board:
+        flat.extend(row)
+
+    if any(
+        cell is None
+        for cell in flat
+    ):
+        return None
+
+    p1 = sum(
+        1
+        for v in flat
+        if v == 1
+    )
+
+    p2 = sum(
+        1
+        for v in flat
+        if v == 2
+    )
+
+    if p1 > p2:
+        return 1
+
+    if p2 > p1:
+        return 2
+
+    return 0
